@@ -1,5 +1,4 @@
 import asyncio
-import time
 from enum import Enum
 
 import dronekit
@@ -10,8 +9,6 @@ from drone.goto import move_to
 from drone.json_parser import ConfigParser
 from drone.sim_vehicle import SimVehicle
 from drone.vehicle import AnyVehicle
-
-TAKEOFF_TIMEOUT_S = 30.0
 
 
 class Drone:
@@ -144,25 +141,10 @@ class Drone:
 
     async def takeoff(self) -> None:
         self.show_index = 0
-
-        if not self.vehicle.armed:
-            print("[Drone] Disarmed while waiting to take off, re-arming")
-            await self.arm()
-
         self.vehicle.simple_takeoff(self.model[0].alt)
-        start = time.monotonic()
         while (
             self.vehicle.location.global_relative_frame.alt < self.model[0].alt * 0.95
         ):
-            if not self.vehicle.armed:
-                print("[Drone] Takeoff failed: vehicle disarmed")
-                return
-            if time.monotonic() - start > TAKEOFF_TIMEOUT_S:
-                print(
-                    f"[Drone] Takeoff failed: not at altitude after {TAKEOFF_TIMEOUT_S: .0f} s"
-                )
-                return
-
             await asyncio.sleep(0)
 
         await move_to(
