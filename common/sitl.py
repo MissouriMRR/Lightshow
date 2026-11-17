@@ -6,7 +6,7 @@ Each drone N (1-based) gets:
   the ground station on UDP GS_TELEMETRY_PORT, which every drone shares
 """
 
-GS_TELEMETRY_PORT = 14550
+GS_TELEMETRY_PORT = 5505
 DRONE_MAVLINK_PORT_BASE = 14600
 
 
