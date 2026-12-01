@@ -230,4 +230,6 @@ class TelemetryDisplay(QListWidget):
 
     @Slot(int)
     def drone_state_listener(self, drone_id: int):
+        if drone_id not in self.drones:
+            self.add_drone(drone_id, self.station_server.drones[drone_id])
         self.drones[drone_id].update()

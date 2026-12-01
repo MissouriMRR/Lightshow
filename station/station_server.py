@@ -14,6 +14,7 @@ from PySide6.QtCore import QObject, Signal
 
 from common.config import NETWORK_CONFIG_PATH, SHOW_PATH
 from common.drone_state import DroneState
+from common.sitl import GS_TELEMETRY_PORT
 from drone.config_parser import ConfigParser
 from interdrone.message_types import Message, MessageType
 from interdrone.networking_interface import NetworkingInterface
@@ -433,7 +434,7 @@ class StationServer(QObject):
         self.go = False
 
     async def check_mavproxy(self):
-        connection = mavutil.mavlink_connection("udpin:127.0.0.1:5505")
+        connection = mavutil.mavlink_connection(f"udpin:127.0.0.1:{GS_TELEMETRY_PORT}")
 
         while self.go:
             msg: Any = connection.recv_match(
@@ -448,13 +449,13 @@ class StationServer(QObject):
                         prearm_passing = bool(
                             msg.onboard_control_sensors_health & prearm_bit
                         )
-                        self.drones[drone_id].prearm_passing = prearm_passing
                         if prearm_passing != self.drones[drone_id].prearm_passing:
+                            self.drones[drone_id].prearm_passing = prearm_passing
                             self.prearm_passing_changed.emit(drone_id)
                     case "STATUSTEXT":
                         status_text = (msg.severity, msg.text)
                         self.drones[drone_id].add_line(status_text)
-                        self.status_text_added.emit(drone_id, *status_text)
+                        self.status_text_added.emit(drone_id)
                     case "BATTERY_STATUS":
                         battery_changed = (
                             msg.battery_remaining != self.drones[drone_id].battery

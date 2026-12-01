@@ -8,11 +8,8 @@ connection string directly.
 import argparse
 import asyncio
 
+from common.sitl import drone_mavlink_port
 from drone.drone import Drone
-
-MAVPROXY_BASE_PORT = 14600
-"""In SITL, drone N's MAVProxy forwards its MAVLink to main.py on UDP 14600 + N
-(see launch_sitl.py)."""
 
 
 def main():
@@ -37,7 +34,7 @@ def main():
     if args.sitl:
         if args.id is None:
             parser.error("--sitl needs --id to pick the SITL port")
-        connection_string = f"udp:127.0.0.1:{MAVPROXY_BASE_PORT + int(args.id)}"
+        connection_string = f"udp:127.0.0.1:{drone_mavlink_port(int(args.id))}"
 
     drone = Drone(
         args.id,
