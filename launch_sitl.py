@@ -14,7 +14,7 @@ from pathlib import Path
 
 from common.config import NETWORK_CONFIG_PATH, SHOW_PATH
 from common.sitl import GS_TELEMETRY_PORT, drone_mavlink_port, sitl_port
-from drone.json_parser import ConfigParser
+from drone.config_parser import ConfigParser
 
 ARDUPILOT_DIR = Path.home() / "ardupilot"
 ARDUCOPTER = ARDUPILOT_DIR / "build/sitl/bin/arducopter"
@@ -94,7 +94,11 @@ def main() -> None:
     args = parser.parse_args()
 
     config = ConfigParser(NETWORK_CONFIG_PATH, SHOW_PATH)
-    drone_ids = args.drones.split(",") if args.drones else config.get_drone_ids()[1:]
+    drone_ids = (
+        args.drones.split(",")
+        if args.drones
+        else [d for d in config.get_drone_ids() if d != "0"]
+    )
 
     processes: list[subprocess.Popen[bytes]] = []
     try:
