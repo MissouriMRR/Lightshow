@@ -8,10 +8,11 @@ Each drone N (1-based) gets:
 
 GS_TELEMETRY_PORT = 5505
 DRONE_MAVLINK_PORT_BASE = 14600
+SITL_BASE_PORT = 5770
 
 
 def sitl_port(drone_num: int) -> int:
-    return 5760 + 10 * (drone_num - 1)
+    return SITL_BASE_PORT + 10 * (drone_num - 1)
 
 
 def drone_mavlink_port(drone_num: int) -> int:

@@ -13,13 +13,13 @@ import time
 from pathlib import Path
 
 from common.config import NETWORK_CONFIG_PATH, SHOW_PATH
-from common.sitl import GS_TELEMETRY_PORT, drone_mavlink_port, sitl_port
+from common.sitl import GS_TELEMETRY_PORT, drone_mavlink_port, sitl_port, SITL_BASE_PORT
 from drone.config_parser import ConfigParser
 
 ARDUPILOT_DIR = Path.home() / "ardupilot"
 ARDUCOPTER = ARDUPILOT_DIR / "build/sitl/bin/arducopter"
 COPTER_DEFAULTS = ARDUPILOT_DIR / "Tools/autotest/default_params/copter.parm"
-MAVPROXY = Path.home() / "venv-ardupilot/bin/mavproxy.py"
+MAVPROXY = Path.cwd() / ".venv/lib/python3.12/site-packages/MAVProxy/mavproxy.py"
 SITL_DIR = Path.home() / "sitl"
 
 GROUND_ELEVATION_M = 340.0
@@ -43,6 +43,8 @@ def start_drone(
         sitl = subprocess.Popen(
             [
                 str(ARDUCOPTER),
+                "--base-port",
+                str(sitl_port(n)),
                 "-w",
                 f"-I{n - 1}",
                 "--model",

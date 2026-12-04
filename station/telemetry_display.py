@@ -139,6 +139,7 @@ class DroneTelemetry(QWidget):
         statuses_layout.addWidget(self.battLabel)
 
         self.info = QWidget()
+        self.info.setStyleSheet("padding: 5px; background: white; margin: 0px 20px; font-size: 12pt; border: none; color: black")
         infoLayout = QVBoxLayout()
         infoLayout.setSpacing(0)
         infoLayout.setContentsMargins(0, 0, 0, 0)
