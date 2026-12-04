@@ -176,3 +176,6 @@ vision/mapping/results/*
 # Ignore the QT installation
 
 /6*
+
+# Nixos
+shell.nix

@@ -3,7 +3,7 @@ from typing import override
 
 from pymavlink import mavutil
 from PySide6.QtCore import QEvent, QObject, Qt, Slot
-from PySide6.QtGui import QColor, QPaintEvent, QPalette
+from PySide6.QtGui import QFont, QPaintEvent
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -72,16 +72,15 @@ class DroneTelemetry(QWidget):
         self.state = state
         self.item = item
 
-        self.setAutoFillBackground(True)
-        palette = self.palette()
-        palette.setColor(QPalette.ColorRole.Window, QColor("purple"))
-        self.setPalette(palette)
+        self.setStyleSheet("padding: 5px; font-size: 20pt; color: white")
 
         self.setSizePolicy(
             QSizePolicy.Policy.Expanding,
             QSizePolicy.Policy.Fixed,
         )
 
+        font = QFont()
+        font.setPointSize(20)
         layout = QVBoxLayout()
         layout.setSpacing(0)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -95,13 +94,15 @@ class DroneTelemetry(QWidget):
         self.base.setLayout(baseLayout)
         baseLayout.setSpacing(0)
         baseLayout.setContentsMargins(0, 0, 0, 0)
-        baseLayout.addWidget(SmallLabel(str(id)))
 
+        label = SmallLabel(str(id))
+        label.setFont(font)
+        baseLayout.addWidget(label)
         baseLayout.addStretch()
 
         self.arrow = SmallLabel("\\/")
         baseLayout.addWidget(self.arrow)
-
+        self.arrow.setFont(font)
         layout.addWidget(self.base)
 
         messages = QWidget()
@@ -115,14 +116,26 @@ class DroneTelemetry(QWidget):
         statuses_layout.setSpacing(0)
         statuses_layout.setContentsMargins(0, 0, 0, 0)
         statuses.setLayout(statuses_layout)
+        statuses.setStyleSheet(
+            "padding: 5px; background: white; margin: 0px 20px; font-size: 12pt; border: none; color: black"
+        )
 
         self.stateLabel = SmallLabel("")
+        self.stateLabel.setStyleSheet("padding: 0px; margin: 0px")
         self.battLabel = SmallLabel("")
+        self.battLabel.setStyleSheet("padding-left: 0px")
 
-        statuses_layout.addWidget(SmallLabel("STATUS: "))
+        stateLabelLabel = SmallLabel("STATUS: ")
+        stateLabelLabel.setStyleSheet("padding-right: 0px")
+        battLabelLabel = SmallLabel("BATT: ")
+        battLabelLabel.setStyleSheet("padding: 0px; margin: 0px")
+
+        statuses_layout.addWidget(stateLabelLabel)
         statuses_layout.addWidget(self.stateLabel)
+
         statuses_layout.addWidget(QWidget())
-        statuses_layout.addWidget(SmallLabel("BATT: "))
+
+        statuses_layout.addWidget(battLabelLabel)
         statuses_layout.addWidget(self.battLabel)
 
         self.info = QWidget()
@@ -147,7 +160,7 @@ class DroneTelemetry(QWidget):
             color = "yellow"
         else:
             color = "white"
-        widget.setStyleSheet(f"background-color: {color};")
+        widget.setStyleSheet(f"background-color: {color}")
 
     @override
     def paintEvent(self, event: QPaintEvent, /) -> None:
@@ -159,7 +172,7 @@ class DroneTelemetry(QWidget):
         self.battLabel.setText(f"{self.state.battery:.1f}%")
 
         self.base.setStyleSheet(
-            f"background-color: {'white' if self.state.prearm_passing else 'red'}"
+            f"background-color: {'gray' if self.state.prearm_passing else 'red'}; border: 2px solid white"
         )
 
         lines = self.state.get_lines()
@@ -209,6 +222,8 @@ class TelemetryDisplay(QListWidget):
         self.drones = {}
         self.setSortingEnabled(True)
         self.station_server = station_server
+        self.setStyleSheet("background-color: lightgray")
+        self.setSpacing(10)
 
     def add_drone(self, drone_id: int, state: DroneState):
         item = DroneTelemetryItem()
